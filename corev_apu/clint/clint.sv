@@ -97,7 +97,7 @@ module clint #(
         // written from APB bus - gets priority
         if (en && we) begin
             case (register_address) inside
-                [MSIP_BASE:MSIP_BASE+4*NR_CORES]: begin
+                [MSIP_BASE:MSIP_BASE+4*NR_CORES-1]: begin
                     msip_n[$unsigned(address[AddrSelWidth-1+2:2])] = wdata[32*address[2]];
                 end
 
@@ -126,7 +126,7 @@ module clint #(
 
         if (en && !we) begin
             case (register_address) inside
-                [MSIP_BASE:MSIP_BASE+4*NR_CORES]: begin
+                [MSIP_BASE:MSIP_BASE+4*NR_CORES-1]: begin
                     if (CVA6Cfg.IS_XLEN32)
                         rdata[31:0] =  msip_q[$unsigned(address[AddrSelWidth-1+2:2])];
                     else
