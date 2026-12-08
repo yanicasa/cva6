@@ -40,7 +40,7 @@ WARNING    W287a                1     Some inputs to instance are not driven
                                       or unconnected 
 WARNING    W287b                17    Output port of an instance is not 
                                       connected 
-WARNING    W415a                5     Signal may be multiply assigned (beside 
+WARNING    W415a                6     Signal may be multiply assigned (beside 
                                       initialization) in the same scope. 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
