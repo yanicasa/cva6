@@ -370,7 +370,7 @@ class reg_mie extends csr_reg;
       MEIE: coverpoint data[11:11];
       SEIE: coverpoint data[9:9] {
          bins legal_values[] = {0};
-         illegal_bins illegal_values = {[0:$]} with (!(item inside {0}));
+         illegal_bins illegal_values = {[0:$]} with (!(item inside {0})) iff (!RTLCVA6Cfg.RVS);
       }
       UEIE: coverpoint data[8:8] {
          bins legal_values[] = {0};
@@ -379,7 +379,7 @@ class reg_mie extends csr_reg;
       MTIE: coverpoint data[7:7];
       STIE: coverpoint data[5:5] {
          bins legal_values[] = {0};
-         illegal_bins illegal_values = {[0:$]} with (!(item inside {0}));
+         illegal_bins illegal_values = {[0:$]} with (!(item inside {0})) iff (!RTLCVA6Cfg.RVS);
       }
       UTIE: coverpoint data[4:4] {
          bins legal_values[] = {0};
@@ -388,7 +388,7 @@ class reg_mie extends csr_reg;
       MSIE: coverpoint data[3:3];
       SSIE: coverpoint data[1:1] {
          bins legal_values[] = {0};
-         illegal_bins illegal_values = {[0:$]} with (!(item inside {0}));
+         illegal_bins illegal_values = {[0:$]} with (!(item inside {0})) iff (!RTLCVA6Cfg.RVS);
       }
       USIE: coverpoint data[0:0] {
          bins legal_values[] = {0};
@@ -2711,7 +2711,7 @@ class reg_mip extends csr_reg;
       MEIP: coverpoint data[11:11];
       SEIP: coverpoint data[9:9] {
          bins legal_values[] = {0};
-         illegal_bins illegal_values = {[0:$]} with (!(item inside {0}));
+         illegal_bins illegal_values = {[0:$]} with (!(item inside {0})) iff (!RTLCVA6Cfg.RVS);
       }
       UEIP: coverpoint data[8:8] {
          bins legal_values[] = {0};
@@ -2720,7 +2720,7 @@ class reg_mip extends csr_reg;
       MTIP: coverpoint data[7:7];
       STIP: coverpoint data[5:5] {
          bins legal_values[] = {0};
-         illegal_bins illegal_values = {[0:$]} with (!(item inside {0}));
+         illegal_bins illegal_values = {[0:$]} with (!(item inside {0})) iff (!RTLCVA6Cfg.RVS);
       }
       UTIP: coverpoint data[4:4] {
          bins legal_values[] = {0};
@@ -2729,7 +2729,7 @@ class reg_mip extends csr_reg;
       MSIP: coverpoint data[3:3];
       SSIP: coverpoint data[1:1] {
          bins legal_values[] = {0};
-         illegal_bins illegal_values = {[0:$]} with (!(item inside {0}));
+         illegal_bins illegal_values = {[0:$]} with (!(item inside {0})) iff (!RTLCVA6Cfg.RVS);
       }
       USIP: coverpoint data[0:0] {
          bins legal_values[] = {0};
