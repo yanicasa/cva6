@@ -1877,11 +1877,11 @@ module decoder
   // HS-level interrupts are always enabled in VS/VU-mode, so a lower level is only considered when
   // the higher levels have no pending interrupt.
   always_comb begin : interrupt_levels
-    pending_irqs = irq_ctrl_i.mip & irq_ctrl_i.mie;
     // The logical-OR of the software-writable bit and the signal from the external interrupt controller is
     // used to generate external interrupts to the supervisor
-    pending_irqs[riscv::IRQ_S_EXT] = irq_ctrl_i.mie[riscv::IRQ_S_EXT] &
-                                     (irq_ctrl_i.mip[riscv::IRQ_S_EXT] | irq_i[ariane_pkg::SupervisorIrq]);
+    pending_irqs = (irq_ctrl_i.mip |
+                    (CVA6Cfg.XLEN'(irq_i[ariane_pkg::SupervisorIrq]) << riscv::IRQ_S_EXT)) &
+                   irq_ctrl_i.mie;
     m_irqs = pending_irqs & ~irq_ctrl_i.mideleg;
     hs_irqs = pending_irqs & irq_ctrl_i.mideleg & ~irq_ctrl_i.hideleg;
     vs_irqs = pending_irqs & irq_ctrl_i.mideleg & irq_ctrl_i.hideleg;
