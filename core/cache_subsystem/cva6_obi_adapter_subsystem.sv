@@ -216,7 +216,14 @@ module cva6_obi_adapter_subsystem
   assign obi_amo_req.a.addr = ypb_amo_req_i.paddr;
   assign obi_amo_req.a.we = ypb_amo_req_i.we;
   assign obi_amo_req.a.be = ypb_amo_req_i.be;
-  assign obi_amo_req.a.wdata = ypb_amo_req_i.wdata;
+  // A word AMO (*.W) carries its operand in wdata[31:0]; on a 64-bit bus it
+  // is replicated so that it sits on the lanes enabled by be (0x0f or 0xf0)
+  if (CVA6Cfg.IS_XLEN64) begin : gen_amo_wdata_64
+    assign obi_amo_req.a.wdata = (ypb_amo_req_i.size == 2'b10) ?
+        {2{ypb_amo_req_i.wdata[31:0]}} : ypb_amo_req_i.wdata;
+  end else begin : gen_amo_wdata_32
+    assign obi_amo_req.a.wdata = ypb_amo_req_i.wdata;
+  end
   assign obi_amo_req.a.aid = $bits(obi_amo_req.a.aid)'(ypb_amo_req_i.aid);
   assign obi_amo_req.a.a_optional.auser = '0;
   assign obi_amo_req.a.a_optional.wuser = '0;
@@ -335,7 +342,28 @@ module cva6_obi_adapter_subsystem
 
   assign ypb_amo_rsp_o.pgnt = obi_amo_rsp.gnt;
   assign ypb_amo_rsp_o.rvalid = obi_amo_rsp.rvalid;
-  assign ypb_amo_rsp_o.rdata = obi_amo_rsp.r.rdata;
+  // A word AMO returns the old value on the lanes of its address: select
+  // them and sign-extend. One AMO is in flight at a time: its size and lane
+  // are taken at the address phase handshake. The SC result is in the low
+  // word whatever the address.
+  if (CVA6Cfg.IS_XLEN64) begin : gen_amo_rdata_64
+    logic amo_is_word_q, amo_word_hi_q;
+    logic [31:0] amo_rsp_word;
+    always_ff @(posedge clk_i or negedge rst_ni) begin : amo_lane_ff
+      if (!rst_ni) begin
+        amo_is_word_q <= 1'b0;
+        amo_word_hi_q <= 1'b0;
+      end else if (obi_amo_req.req && obi_amo_rsp.gnt) begin
+        amo_is_word_q <= (ypb_amo_req_i.size == 2'b10);
+        amo_word_hi_q <= ypb_amo_req_i.paddr[2] && (ypb_amo_req_i.atop != ariane_pkg::AMO_SC);
+      end
+    end
+    assign amo_rsp_word = amo_word_hi_q ? obi_amo_rsp.r.rdata[63:32] : obi_amo_rsp.r.rdata[31:0];
+    assign ypb_amo_rsp_o.rdata = amo_is_word_q ? {{32{amo_rsp_word[31]}}, amo_rsp_word}
+                                               : obi_amo_rsp.r.rdata;
+  end else begin : gen_amo_rdata_32
+    assign ypb_amo_rsp_o.rdata = obi_amo_rsp.r.rdata;
+  end
   assign ypb_amo_rsp_o.rid = $bits(ypb_amo_rsp_o.rid)'(obi_amo_rsp.r.rid);
   assign ypb_amo_rsp_o.err = obi_amo_rsp.r.err;
   assign ypb_amo_rsp_o.vgnt = '1;
