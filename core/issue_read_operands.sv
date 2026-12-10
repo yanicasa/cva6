@@ -1042,7 +1042,7 @@ module issue_read_operands
         branch_predict_n      = issue_instr_i[1].bp;
         if (CVA6Cfg.RVZCMT) begin
           // Port 1: NrIssuePorts-1 keeps the select in range when SuperscalarEn=0
-          is_zcmt_n = issue_instr_i[1].is_zcmt;
+          is_zcmt_n = issue_instr_i[CVA6Cfg.NrIssuePorts-1].is_zcmt;
         end
       end
     end
@@ -1084,8 +1084,12 @@ module issue_read_operands
       branch_predict_o <= branch_predict_n;
       if (CVA6Cfg.ZKN) begin
         if (CVA6Cfg.SuperscalarEn) begin
-          if (issue_instr_i[1].fu == AES && issue_instr_i[0].fu != AES) begin
-            orig_instr_aes_bits <= {orig_instr_i[1][31:30], orig_instr_i[1][23:20]};
+          // Port 1: NrIssuePorts-1 keeps the select in range when SuperscalarEn=0
+          if (issue_instr_i[CVA6Cfg.NrIssuePorts-1].fu == AES && issue_instr_i[0].fu != AES) begin
+            orig_instr_aes_bits <= {
+              orig_instr_i[CVA6Cfg.NrIssuePorts-1][31:30],
+              orig_instr_i[CVA6Cfg.NrIssuePorts-1][23:20]
+            };
           end else begin
             orig_instr_aes_bits <= {orig_instr_i[0][31:30], orig_instr_i[0][23:20]};
           end
