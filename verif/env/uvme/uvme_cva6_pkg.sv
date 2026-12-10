@@ -114,6 +114,7 @@ package uvme_cva6_pkg;
    `include "uvme_axi_covg.sv"
    `include "uvme_axi_ext_covg.sv"
    `include "uvme_cva6_cov_model.sv"
+   `include "uvme_axi_synchronizer.sv"
    `include "uvme_cva6_env.sv"
 
    // Virtual sequences

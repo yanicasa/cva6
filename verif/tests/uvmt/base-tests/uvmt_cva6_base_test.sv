@@ -258,7 +258,8 @@ function void uvmt_cva6_base_test_c::build_phase(uvm_phase phase);
    factory = uvm_factory::get();
 
    if(env_cfg.axi_cfg.version == 1) begin
-      factory.set_type_override_by_name("uvma_axi_synchronizer_c", "uvma_axi_amo_synchronizer_c");
+      // The AMO synchronizer, with the read error region of uvme_axi_synchronizer_c
+      factory.set_type_override_by_name("uvma_axi_synchronizer_c", "uvme_axi_synchronizer_c");
       `uvm_info("BASE TEST", $sformatf("AXI AMO SYNCHRONIZER"), UVM_LOW)
    end
 
