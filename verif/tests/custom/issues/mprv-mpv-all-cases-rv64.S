@@ -48,6 +48,9 @@
 # run, each failing code goes to s4 and the exit code is the failure count.
 
   .option norvc
+  # No linker relaxation: it would shrink calls to RVC jumps and misalign
+  # the trap vectors (mtvec ignores the low bits).
+  .option norelax
 
   .equ MSTATUS_MPP,   0x0000000000001800
   .equ MSTATUS_MPRV,  0x0000000000020000
