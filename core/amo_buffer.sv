@@ -34,6 +34,10 @@ module amo_buffer #(
     output ypb_amo_req_t ypb_amo_req_o,
     // AMO response - DCACHE
     input ypb_amo_rsp_t ypb_amo_rsp_i,
+    // AMO response with rdata turned into the value of rd - COMMIT_STAGE
+    output ypb_amo_rsp_t amo_rsp_o,
+    // Data endian mode - CSR_REGFILE
+    input logic mbe_i,
     // Auxiliary signals
     input logic amo_valid_commit_i,  // We have a valid AMO in the commit stage
     input logic no_st_pending_i  // there is currently no store pending anymore
@@ -117,6 +121,40 @@ module amo_buffer #(
       .data_o    (amo_data_out),
       .pop_i     (ypb_amo_rsp_i.rvalid && ypb_amo_req_o.rready)
   );
+
+  // -------------------
+  // Response alignment
+  // -------------------
+  // Like a load, the AMO response returns its data on the byte lanes of be:
+  // a word AMO on RV64 finds the old value (or the SC status) in the half
+  // selected by paddr[2]. The AMO stays at the head of the FIFO until its
+  // response is accepted, so its address and size are known here. The word
+  // is sign-extended into rd (LR.W, SC.W and AMO*.W write sign-extended values).
+  logic [CVA6Cfg.XLEN-1:0] amo_rdata_lanes;
+  logic [            31:0] amo_rdata_word;
+  logic [            31:0] amo_rdata_word_le;
+
+  if (CVA6Cfg.IS_XLEN64) begin : gen_amo_rdata_64
+    assign amo_rdata_lanes = ypb_amo_rsp_i.rdata;
+    assign amo_rdata_word  = amo_data_out.paddr[2] ? amo_rdata_lanes[63:32] : amo_rdata_lanes[31:0];
+  end else begin : gen_amo_rdata_32
+    assign amo_rdata_lanes = ypb_amo_rsp_i.rdata;
+    assign amo_rdata_word  = amo_rdata_lanes[31:0];
+  end
+
+  // The internals of CVA6 are little endian: in big endian data mode the
+  // bytes are reversed as they enter the core, as for a load.
+  always_comb begin
+    amo_rdata_word_le = amo_rdata_word;
+    amo_rsp_o = ypb_amo_rsp_i;
+    if (CVA6Cfg.BigEndianEn && mbe_i) begin
+      amo_rdata_word_le = {<<8{amo_rdata_word}};
+      amo_rsp_o.rdata   = {<<8{amo_rdata_lanes}};
+    end
+    if (amo_data_out.size == 2'b10) begin
+      amo_rsp_o.rdata = CVA6Cfg.XLEN'(signed'(amo_rdata_word_le));
+    end
+  end
 
   //pragma translate_off
   // An AMO in flight is the instruction at commit, which waits for its response:
