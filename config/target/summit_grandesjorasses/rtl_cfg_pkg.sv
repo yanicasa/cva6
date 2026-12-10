@@ -84,7 +84,7 @@ package cva6_config_pkg;
       SdtrigSupportedActions: 2'b01,
       SdtrigSupportedMatch: 10'b11_1111_1111,
       SdtrigSupportTextra: bit'(0),
-      TvalEn: bit'(0),
+      TvalEn: bit'(1),
       DirectVecOnly: bit'(0),
       NrPMPEntries: unsigned'(0),
       PMPCfgRstVal: {64{64'h0}},
