@@ -8,7 +8,9 @@
 #
 # The code runs in S-mode from a 1 GiB identity gigapage. The root PTE
 # that maps VA_TGT points to a next-level table at NO_MEM_PA, where the
-# testharness answers reads with an error (GPIO error slave). The trap
+# bus answers reads with an error: the GPIO error slave of the
+# testharness, and in the UVM testbench the AXI slave, which answers
+# SLVERR to the reads in [axi_rd_err_start, axi_rd_err_end). The trap
 # handler checks mcause and mepc of each trap and resumes at the next
 # step. A failure writes 3 to tohost.
 #=======================================================================
@@ -21,6 +23,12 @@
 #define VA_TGT 0x0000000100000000
 #define VA_TGT_L2_OFFSET (4*8)
 #define NO_MEM_PA 0x40000000
+
+# Read error region of the UVM testbench: the whole next-level table
+.globl axi_rd_err_start
+.globl axi_rd_err_end
+.set axi_rd_err_start, NO_MEM_PA
+.set axi_rd_err_end, NO_MEM_PA + 4096
 
 .text
 .global _start
